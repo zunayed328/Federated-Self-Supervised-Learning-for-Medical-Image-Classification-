@@ -570,7 +570,6 @@ if __name__ == "__main__":
     # MultiClass Focal Loss (no alpha)
     mc_focal_fn = MultiClassFocalLoss(gamma=2.0, alpha=None)
     mc_focal_val = mc_focal_fn(inputs_mc, targets_mc).item()
-
     print(f"    CrossEntropy:              {ce_val:.4f}")
     print(f"    MultiClassFocalLoss (γ=2):  {mc_focal_val:.4f}")
     print(f"    Ratio (FL/CE):              {mc_focal_val / ce_val:.4f}")

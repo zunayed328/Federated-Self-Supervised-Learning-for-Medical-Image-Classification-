@@ -28,6 +28,18 @@ from src.models.focal_loss import (
     get_focal_loss,
 )
 
+from src.models.mednet import (
+    DepthwiseSeparableConv,
+    ResidualDSCBAMBlock,
+    MedNet,
+    create_mednet_pneumonia,
+    create_mednet_derma,
+    create_mednet_blood,
+    count_mednet_parameters,
+    get_model_size_mb,
+    print_model_summary,
+)
+
 __all__ = [
     # CBAM
     "ChannelAttention",
@@ -42,4 +54,14 @@ __all__ = [
     "FocalLoss",
     "compute_class_weights",
     "get_focal_loss",
+    # MedNet
+    "DepthwiseSeparableConv",
+    "ResidualDSCBAMBlock",
+    "MedNet",
+    "create_mednet_pneumonia",
+    "create_mednet_derma",
+    "create_mednet_blood",
+    "count_mednet_parameters",
+    "get_model_size_mb",
+    "print_model_summary",
 ]
