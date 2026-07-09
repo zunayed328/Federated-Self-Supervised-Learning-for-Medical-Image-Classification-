@@ -20,11 +20,26 @@ from src.models.cbam import (
     create_cbam_block,
 )
 
+from src.models.focal_loss import (
+    BinaryFocalLoss,
+    MultiClassFocalLoss,
+    FocalLoss,
+    compute_class_weights,
+    get_focal_loss,
+)
+
 __all__ = [
+    # CBAM
     "ChannelAttention",
     "SpatialAttention",
     "CBAM",
     "count_cbam_parameters",
     "count_all_cbam_parameters",
     "create_cbam_block",
+    # Focal Loss
+    "BinaryFocalLoss",
+    "MultiClassFocalLoss",
+    "FocalLoss",
+    "compute_class_weights",
+    "get_focal_loss",
 ]
