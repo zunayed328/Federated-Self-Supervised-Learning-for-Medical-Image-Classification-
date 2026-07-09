@@ -1,0 +1,847 @@
+\documentclass[12pt,a4paper]{article}
+
+% ============================================
+% PACKAGES
+% ============================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{abstract}
+\usepackage{lipsum}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{soul}
+\usepackage{setspace}
+\usepackage{tocloft}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning, fit, backgrounds}
+
+% ============================================
+% PAGE GEOMETRY
+% ============================================
+\geometry{
+    top=1in,
+    bottom=1in,
+    left=1.25in,
+    right=1in
+}
+
+% ============================================
+% COLORS
+% ============================================
+\definecolor{bubtblue}{RGB}{0, 71, 133}
+\definecolor{accentblue}{RGB}{41, 128, 185}
+\definecolor{lightgray}{RGB}{245, 245, 245}
+\definecolor{darkgray}{RGB}{80, 80, 80}
+\definecolor{successgreen}{RGB}{39, 174, 96}
+\definecolor{warningorange}{RGB}{230, 126, 34}
+
+% ============================================
+% HYPERREF SETUP
+% ============================================
+\hypersetup{
+    colorlinks=true,
+    linkcolor=bubtblue,
+    citecolor=accentblue,
+    urlcolor=accentblue,
+    pdftitle={FEDMED-X: Project Proposal},
+    pdfauthor={Mohammad Zunayed},
+    pdfsubject={Federated Learning for Medical Image Classification}
+}
+
+% ============================================
+% HEADER AND FOOTER
+% ============================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{bubtblue}{\textbf{FEDMED-X Project Proposal}}}
+\fancyhead[R]{\small\textcolor{darkgray}{CSE 498A — BUBT}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ============================================
+% SECTION TITLE FORMATTING
+% ============================================
+\titleformat{\section}
+    {\large\bfseries\color{bubtblue}}
+    {\thesection.}{0.5em}{}
+    [\color{bubtblue}\titlerule]
+
+\titleformat{\subsection}
+    {\normalsize\bfseries\color{accentblue}}
+    {\thesubsection.}{0.5em}{}
+
+\titleformat{\subsubsection}
+    {\normalsize\bfseries\color{darkgray}}
+    {\thesubsubsection.}{0.5em}{}
+
+% ============================================
+% LINE SPACING
+% ============================================
+\onehalfspacing
+
+% ============================================
+% DOCUMENT BEGIN
+% ============================================
+\begin{document}
+
+% ============================================
+% TITLE PAGE
+% ============================================
+\begin{titlepage}
+    \centering
+    
+    % University Logo placeholder
+    \vspace*{0.5cm}
+    
+    % University Name
+    {\large\textbf{\textcolor{bubtblue}{
+        Bangladesh University of Business and Technology (BUBT)
+    }}}\\[0.3cm]
+    {\normalsize Department of Computer Science and Engineering}\\[0.2cm]
+    {\normalsize Course: CSE 498A — Capstone Project}\\[1.5cm]
+    
+    % Horizontal Rule
+    \textcolor{bubtblue}{\rule{\linewidth}{2pt}}\\[0.5cm]
+    
+    % Project Title
+    {\LARGE\textbf{\textcolor{bubtblue}{FEDMED-X}}}\\[0.3cm]
+    {\Large\textbf{Federated Self-Supervised Learning for\\
+    Medical Image Classification with\\
+    Privacy-Preserving Edge Deployment}}\\[0.3cm]
+    
+    \textcolor{bubtblue}{\rule{\linewidth}{2pt}}\\[1cm]
+    
+    % Project Type
+    \colorbox{bubtblue}{%
+        \parbox{0.6\linewidth}{%
+            \centering\textcolor{white}{\textbf{
+                CAPSTONE PROJECT PROPOSAL\\
+                Literature Review \& Research Design
+            }}
+        }
+    }\\[1.5cm]
+    
+    % Author Information
+    \begin{tabular}{ll}
+        \textbf{Student Name:} & Mohammad Zunayed \\[0.3cm]
+        \textbf{Student ID:} & [Your Student ID] \\[0.3cm]
+        \textbf{Program:} & B.Sc. in CSE (Data Science) \\[0.3cm]
+        \textbf{Semester:} & [Current Semester] \\[0.3cm]
+        \textbf{Supervisor:} & [Supervisor Name] \\[0.3cm]
+        \textbf{Co-Supervisor:} & [Co-Supervisor Name if any] \\[0.3cm]
+        \textbf{Submission Date:} & \today \\
+    \end{tabular}
+    
+    \vfill
+    
+    % Bottom
+    {\small\textcolor{darkgray}{
+        Department of Computer Science and Engineering\\
+        Bangladesh University of Business and Technology\\
+        Mirpur-2, Dhaka-1216, Bangladesh
+    }}
+    
+\end{titlepage}
+
+% ============================================
+% ABSTRACT
+% ============================================
+\newpage
+\begin{abstract}
+\noindent
+The deployment of robust medical artificial intelligence in resource-constrained and privacy-sensitive healthcare environments remains a critical open challenge. Centralized deep learning systems for medical image classification require aggregating sensitive patient data into single repositories, which violates stringent data governance regulations such as HIPAA and GDPR and creates significant privacy and security vulnerabilities. This project proposes \textbf{FEDMED-X} — a \textbf{Fed}erated Learning system for \textbf{Med}ical image classification with privacy-preserving \textbf{e}dge deployment — designed to enable multiple simulated hospital clients to collaboratively train a shared diagnostic model without ever sharing raw patient data. The system integrates four key technical innovations: (1) the \textbf{FedProx} aggregation algorithm to handle non-identically distributed (Non-IID) clinical data across heterogeneous hospital clients; (2) a \textbf{lightweight MedNet} convolutional backbone with Convolutional Block Attention Module (CBAM) containing only 3.27 million parameters, optimized for deployment on resource-constrained NVIDIA Jetson Nano edge hardware; (3) \textbf{Differential Privacy} via DP-SGD through the Opacus library to provide formal mathematical privacy guarantees for all transmitted model updates; and (4) \textbf{TopK gradient sparsification} combined with INT8 quantization to achieve 40–60\% bandwidth reduction for communication-efficient federated rounds. The system is evaluated on MedMNIST v2 datasets (PneumoniaMNIST, DermaMNIST, BloodMNIST) under a realistic Dirichlet non-IID distribution ($\alpha = 0.1$) using a comprehensive metric suite including Accuracy, F1-Score, ROC-AUC, Log-Loss, inference latency, and memory footprint on real Jetson Nano hardware. To the best of our knowledge, FEDMED-X is the first system to combine all these components with actual physical deployment and benchmarking on NVIDIA Jetson Nano embedded hardware for medical image classification — directly filling a gap explicitly identified in existing literature. A companion Flutter mobile application provides a clinical-grade user interface that connects wirelessly to the edge-deployed model for real-time privacy-preserving medical image inference.
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords:} Federated Learning, FedProx, Medical Image Classification, Differential Privacy, Edge AI, NVIDIA Jetson Nano, MedMNIST, Non-IID Data, MedNet, Privacy-Preserving Machine Learning, Flutter
+\end{abstract}
+
+% ============================================
+% TABLE OF CONTENTS
+% ============================================
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================
+% CHAPTER 1: INTRODUCTION
+% ============================================
+\section{Introduction}
+
+\subsection{Background and Motivation}
+
+Artificial intelligence has demonstrated remarkable diagnostic capabilities in medical image analysis, achieving and in some domains surpassing expert clinician performance in tasks ranging from pneumonia detection in chest radiographs to skin lesion classification and blood cell identification \cite{koutsoubis2025}. However, the translation of these capabilities from controlled research environments into real-world clinical deployment remains severely constrained by two fundamental and interrelated challenges: \textit{data privacy} and \textit{computational resource availability}.
+
+The conventional approach to training high-performing deep learning models requires centralizing large volumes of training data from multiple clinical institutions into a single repository. In the medical domain, this data consists of highly sensitive patient health records, radiological scans, and pathological images whose centralized aggregation is legally prohibited under frameworks including the Health Insurance Portability and Accountability Act (HIPAA) in the United States, the General Data Protection Regulation (GDPR) in Europe, and equivalent frameworks in South Asian jurisdictions including Bangladesh \cite{sandhu2023}. Beyond the legal dimension, centralized aggregation creates single points of failure that are highly attractive targets for cyberattacks, as demonstrated by the escalating frequency and severity of healthcare data breaches globally \cite{feng2025}.
+
+Federated Learning (FL) was introduced by McMahan et al. \cite{fedavg2017} as a foundational solution to this privacy-centralization dilemma. Rather than transmitting raw patient images to a central server, FL enables each hospital to train a copy of the global model locally on its private data and transmit only the resulting model parameter updates — the \textit{learned gradients} — to a central aggregation server. The server combines these updates into an improved global model that is redistributed to all participating clients for the next training round, enabling collaborative model improvement without any patient data ever leaving individual institutional boundaries.
+
+Despite this conceptual elegance, the practical deployment of FL systems for medical imaging in real-world edge environments faces several critical unresolved challenges. First, medical data across institutions is inherently \textit{non-identically distributed} (Non-IID) due to differences in patient demographics, scanner manufacturers, imaging protocols, and disease prevalence \cite{riyadi2026}. This statistical heterogeneity causes standard FL algorithms, particularly the foundational Federated Averaging (FedAvg), to suffer severe convergence degradation, with accuracy drops of up to 25.7\% under extreme non-IID conditions compared to idealized independent and identically distributed settings \cite{riyadi2026}. Second, even though raw data is not transmitted, the transmitted gradient updates can themselves be mathematically reverse-engineered to reconstruct patient images through gradient inversion attacks, necessitating active privacy defenses beyond data localization alone \cite{koutsoubis2025, guan2024}. Third, deploying FL inference on resource-constrained edge hardware introduces constraints on model size, memory footprint, inference latency, and network bandwidth that the majority of existing FL research, conducted exclusively in high-resource cloud simulation environments, does not address \cite{radhika2026}.
+
+\textbf{FEDMED-X} is proposed to directly address all three of these challenges simultaneously through a carefully designed, evidence-based system architecture that integrates proven solutions from the federated learning, differential privacy, lightweight deep learning, and edge AI literature.
+
+\subsection{Problem Statement}
+
+The core problem addressed by FEDMED-X can be formally stated as follows:
+
+\begin{quote}
+\textit{How can multiple geographically distributed hospital institutions collaboratively train a high-performance medical image classification model while providing formal mathematical privacy guarantees for all patient data and model updates, operating within the strict computational and bandwidth constraints of resource-constrained embedded AI hardware, and without requiring any centralized aggregation of sensitive clinical data?}
+\end{quote}
+
+This problem is significant for three interconnected reasons. First, it is a genuine unsolved systems-level challenge: no published work, to the best of our knowledge, has simultaneously demonstrated FedProx-based federated learning, Differential Privacy via DP-SGD, TopK gradient sparsification, and lightweight CNN deployment with full empirical benchmarking on physical NVIDIA Jetson Nano embedded hardware for medical image classification \cite{radhika2026, baduwal2026}. Second, it directly addresses a healthcare access problem of global relevance: in resource-limited settings such as rural Bangladesh, where the ratio of radiologists to population is estimated at fewer than one per 500,000 people, automated AI-assisted screening tools that operate offline on affordable edge hardware could fundamentally expand diagnostic access. Third, the problem sits at the precise intersection of the highest-priority research themes identified by Horizon Europe Health Cluster funding, the EU AI Act's regulatory requirements for high-risk medical AI transparency and privacy, and the growing academic consensus that edge-native privacy-preserving AI is the necessary direction for trustworthy clinical AI deployment \cite{teo2023, koutsoubis2025}.
+
+\subsection{Objectives}
+
+The specific objectives of the FEDMED-X project are:
+
+\begin{enumerate}[leftmargin=*, label=\textbf{O\arabic*.}]
+    \item \textbf{Implement and evaluate FedProx-based federated learning} across five simulated hospital clients under a realistic Dirichlet non-IID data distribution ($\alpha = 0.1$) using MedMNIST v2 medical imaging benchmarks.
+    
+    \item \textbf{Integrate Differential Privacy} via DP-SGD using the Opacus library to provide formal mathematical privacy guarantees for all transmitted model updates, with systematic evaluation of the privacy-utility trade-off across multiple privacy budget values ($\varepsilon \in \{0.5, 1.0, 3.0, 10.0\}$).
+    
+    \item \textbf{Deploy and benchmark the complete FEDMED-X pipeline} on physical NVIDIA Jetson Nano embedded hardware, measuring inference latency, memory footprint, power consumption, and throughput metrics unavailable from simulation-only studies.
+    
+    \item \textbf{Implement communication efficiency optimizations} including TopK gradient sparsification and INT8 quantization to achieve measurable reductions in per-round communication cost and training bandwidth utilization.
+    
+    \item \textbf{Evaluate system performance} using a comprehensive metric suite including Accuracy, F1-Score, ROC-AUC, Log-Loss, and system-level latency metrics, with statistical validation through 5-fold stratified cross-validation.
+    
+    \item \textbf{Develop a Flutter mobile application} that connects wirelessly to the Jetson Nano edge server to provide a clinical-grade user interface for privacy-preserving real-time medical image inference.
+    
+    \item \textbf{Produce a publishable research paper} targeting IEEE Access or MDPI Sensors documenting the system architecture, experimental methodology, evaluation results, and novel contributions.
+\end{enumerate}
+
+\subsection{Scope and Delimitations}
+
+FEDMED-X focuses on image classification tasks using publicly available benchmark datasets. The system simulates federated hospital clients computationally rather than deploying physical instances at real medical institutions. While the system incorporates Differential Privacy, it does not implement Homomorphic Encryption or Secure Multi-Party Computation due to the prohibitive computational overhead these impose on resource-constrained edge hardware. The Flutter mobile application serves as a demonstration interface and is not intended for clinical deployment without further regulatory approval.
+
+% ============================================
+% CHAPTER 2: LITERATURE REVIEW
+% ============================================
+\newpage
+\section{Literature Review}
+
+\subsection{Overview}
+
+This literature review synthesizes findings from sixteen peer-reviewed research papers spanning the domains of federated learning, privacy-preserving machine learning, medical image analysis, edge AI deployment, and quantum federated learning. The papers are organized thematically to construct a coherent narrative that identifies the specific research gap that FEDMED-X addresses.
+
+\subsection{Foundations of Federated Learning in Healthcare}
+
+The concept of privacy-preserving distributed learning was formalized by McMahan et al. \cite{fedavg2017} who introduced the Federated Averaging (FedAvg) algorithm. FedAvg enables multiple clients to collaboratively train a global model by sharing only parameter updates rather than raw data, establishing the foundational communication protocol upon which all subsequent federated learning research is built.
+
+Koutsoubis et al. \cite{koutsoubis2025} provided a comprehensive state-of-the-art synthesis of privacy-preserving federated learning and uncertainty quantification specifically in medical imaging contexts, published in \textit{Radiology: Artificial Intelligence} in 2025. Their work established that while FL successfully prevents direct data exposure, transmitted gradients remain vulnerable to mathematical reconstruction attacks. They systematically evaluated three categories of defense mechanisms: Differential Privacy (DP) via calibrated Gaussian noise injection, Homomorphic Encryption (HE) that computes directly on encrypted parameters, and hybrid approaches. Critically for FEDMED-X's design, Koutsoubis et al. concluded that HE generates prohibitive computational and communication latency that renders deployment on resource-constrained clinical edge devices impractical, strongly validating the design choice to implement lightweight DP over HE in our system. The authors further demonstrated that post-deployment Uncertainty Quantification through conformal prediction provides a critical safety mechanism for flagging out-of-distribution medical inputs in clinical settings.
+
+Malhotra et al. \cite{malhotra2025} reinforced these foundations by demonstrating that collaborative FL systems consistently achieve diagnostic accuracy comparable to centralized training while eliminating the privacy risks and single points of failure inherent in centralized approaches. Their analysis of client dropout vulnerabilities — where unexpected network disconnections during training rounds degrade model convergence — directly informs FEDMED-X's implementation of the Flower framework's built-in client selection mechanisms to handle unstable simulated network conditions gracefully.
+
+\subsection{Federated Learning Algorithms Under Non-IID Medical Data}
+
+The challenge of statistical data heterogeneity across federated clients represents the most critical algorithmic challenge in deploying FL for medical imaging. Riyadi et al. \cite{riyadi2026} conducted a rigorous multi-algorithm benchmarking study comparing FedAvg, FedProx, FedSVRG, and FedAtt across three MedMNIST v2 datasets (PneumoniaMNIST, DermaMNIST, BloodMNIST) under a highly skewed Dirichlet non-IID partition ($\alpha = 0.1$). Their results provided unambiguous empirical evidence for the selection of FedProx as FEDMED-X's aggregation algorithm: under the BloodMNIST 8-class multiclass task, FedAvg collapsed to 18.31\% accuracy due to majority-class gradient dominance, while FedProx maintained 85.95\% accuracy by constraining local parameter drift through a proximal regularization penalty $\frac{\mu}{2}\|w - w^{(t)}\|^2$. Furthermore, Riyadi et al. identified that standard algorithms including FedAvg, FedSVRG, and FedAtt suffered total aggregation failure on DermaMNIST's extreme class imbalance, stalling at 53.39\% accuracy while isolated local models achieved 74.64\% — a critical warning that motivates FEDMED-X's incorporation of local calibration mechanisms for rare diagnostic classes.
+
+This finding was independently confirmed by Kumar and Geetanjali \cite{kumar2025} who evaluated six federated optimization paradigms across a simulated 10-client hospital network, concluding that ``FedProx is the most robust and accurate standard model under statistical non-IID conditions,'' representing the third independent paper in our review to confirm this finding, and by Baduwal et al. \cite{baduwal2026} who identified FedProx's proximal regularization as mathematically justified for constraining client drift under heterogeneous data distributions.
+
+\subsection{Communication Efficiency and Edge Deployment}
+
+The communication overhead of repeatedly transmitting millions of high-precision model parameters over bandwidth-constrained wireless channels in clinical networks represents a critical bottleneck for real-world FL deployment. Radhika et al. \cite{radhika2026} introduced the Communication-Efficient Federated Learning (CEFL) framework for CT image classification in bandwidth-constrained wireless healthcare networks, demonstrating that a three-stage compression strategy — Top-K gradient sparsification, model quantization, and adaptive communication scheduling — achieves 40–60\% reduction in communication overhead while maintaining approximately 90\% diagnostic accuracy with network latency reduced to 70 milliseconds compared to 120 milliseconds for standard FedAvg.
+
+Critically, Radhika et al. \cite{radhika2026} explicitly acknowledged that their framework was validated in a simulated network environment only, noting that no physical deployment or benchmarking on resource-constrained edge hardware such as Raspberry Pi or NVIDIA Jetson Nano platforms was conducted. This acknowledged limitation represents the precise research gap that FEDMED-X fills through its actual physical hardware deployment and benchmarking. Baduwal et al. \cite{baduwal2026} further established the theoretical foundations for these efficiency measures, confirming that quantizing gradients into low-precision 8-bit integer formats achieves substantial communication speedups with negligible accuracy degradation, and that aggressive compression ratios exceeding 75\% trigger sharp diagnostic performance decay — directly informing FEDMED-X's compression parameter selection.
+
+\subsection{Lightweight Model Architectures for Edge Medical AI}
+
+The selection of an appropriate model architecture for deployment on the NVIDIA Jetson Nano's 4GB shared RAM environment requires careful balancing of parameter efficiency, diagnostic accuracy, and computational cost. Ferdous et al. \cite{ferdous2025} introduced MedNet, a lightweight attention-augmented CNN specifically designed for resource-constrained medical image classification environments. MedNet's core innovation is the ResidualDSCBAMBlock, which integrates dual consecutive 3×3 depthwise separable convolutions with a Convolutional Block Attention Module (CBAM) within a residual shortcut loop. This design achieves only 3.27 million parameters — compared to ResNet-50's 25.6 million and MedViT's 23.6 million — with a computational payload of only 5.9 GMACs at 384×384 resolution, while achieving superior diagnostic performance across DermaMNIST (AUC: 0.965), OCTMNIST (AUC: 0.997), and BloodMNIST (AUC: 0.998). Yang et al. \cite{yang2023} provided the standardized MedMNIST v2 benchmark framework that enables direct, reproducible comparison of medical image classification results across 18 standardized biomedical datasets, establishing ResNet-18 and ResNet-50 baseline accuracies that serve as FEDMED-X's primary comparison baselines.
+
+\subsection{Privacy-Preserving Mechanisms for Medical Federated Learning}
+
+Multiple papers in our review converge on Differential Privacy as the optimal privacy mechanism for resource-constrained medical FL systems. Koutsoubis et al. \cite{koutsoubis2025} established the mathematical trade-off between privacy budget $\varepsilon$ and model accuracy, demonstrating that tighter privacy budgets inevitably degrade classification performance. Guan and Liu \cite{guan2024} validated in their system-level taxonomy that Gaussian noise injection for DP provides a deployable balance between security and computational constraints on edge devices, while Partial Network Sharing (FLOP) — transmitting only feature extraction layers while keeping final classification heads local — reduces privacy leakage risks. Teo et al. \cite{teo2023} demonstrated empirically that Differentially Private Gradient Descent (DPGD) via L2-norm clipping and Gaussian noise injection completely blocks gradient reconstruction attacks, validating the fundamental security model underlying FEDMED-X's privacy layer.
+
+Pasupuleti \cite{pasupuleti2025} provided the operational MLOps blueprint through the Federated Biointelligence MLOps Standard (FB-MLOS) and Federated Imaging Reliability Protocol (F-IRP), directly supporting FEDMED-X's architectural choice to execute lightweight MedNet feature extractions locally on the Jetson Nano while transmitting only secure, sparsified, differentially private gradient updates to the aggregation server.
+
+\subsection{Security Threats and Defenses in Federated Learning}
+
+Feng et al. \cite{feng2025} provided a unified threat-and-defense taxonomy that establishes the security threat landscape FEDMED-X must be designed to resist. Their analysis identifies three primary attack categories: Backdoor attacks that implant malicious triggers during training to cause targeted misclassifications, Byzantine attacks where malicious clients transmit corrupted parameter updates to degrade global model convergence, and Adversarial attacks that inject mathematically bounded perturbations into inference inputs. Of particular relevance is their analysis of Distributed Backdoor Attacks (DBA), in which a global trigger pattern is decomposed into local sub-patterns embedded across multiple malicious clients, making detection via standard robust aggregation schemes significantly more difficult. Maheshwar and Kandakatla \cite{maheshwar2023} complemented this analysis by demonstrating that a combined deep learning and federated learning Intrusion Detection System using CNN and RNN architectures can effectively detect malicious gradient anomalies in real-time on edge nodes, providing a blueprint for integrating active security monitoring into FEDMED-X's deployment architecture.
+
+\subsection{Broader Medical Imaging Applications and Systematic Reviews}
+
+Ghosh et al. \cite{ghosh2026} conducted a systematic literature review of over 120 peer-reviewed studies from 2021 to 2025, covering federated learning applications across five major cancer domains. Their review explicitly identified two critical gaps that FEDMED-X addresses: the absence of real-world hardware validation on resource-constrained edge platforms, and the absence of unified benchmark systems evaluating communication, computation, privacy, and non-IID robustness simultaneously. Sandhu et al. \cite{sandhu2023} and Guan and Liu \cite{guan2024} independently confirmed through comprehensive PRISMA-compliant systematic reviews that FL consistently achieves diagnostic accuracy parity with centralized training across diverse medical imaging modalities while maintaining patient privacy.
+
+\subsection{Identified Research Gap}
+
+The synthesis of sixteen papers in this literature review reveals a consistent and specific research gap:
+
+\begin{quote}
+\textit{No existing published work simultaneously implements FedProx aggregation, Differential Privacy via DP-SGD, TopK gradient sparsification with INT8 quantization, and a lightweight attention-augmented CNN backbone, with complete empirical evaluation on physical resource-constrained embedded AI hardware (NVIDIA Jetson Nano) for medical image classification.}
+\end{quote}
+
+This gap is explicitly acknowledged by Radhika et al. \cite{radhika2026} who stated that their communication-efficient framework was never validated on ``physical, resource-constrained edge hardware such as Raspberry Pi or NVIDIA Jetson platforms.'' Baduwal et al. \cite{baduwal2026} identified the ``lack of unified SOTP benchmarks that evaluate communication, computation, privacy, and non-IID robustness simultaneously'' as an open research problem. FEDMED-X is designed to fill this exact gap.
+
+\subsection{Literature Review Summary Table}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.5cm}
+                  >{\raggedright\arraybackslash}p{1.5cm}
+                  >{\raggedright\arraybackslash}p{4cm}
+                  >{\raggedright\arraybackslash}p{4cm}}
+\caption{Summary of Literature Review Papers and Relevance to FEDMED-X}
+\label{tab:litreview}\\
+\toprule
+\textbf{Paper (Author, Year)} & \textbf{Year} & \textbf{Key Contribution} & \textbf{FEDMED-X Relevance} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{c}{\tablename\ \thetable{} — Continued}\\
+\toprule
+\textbf{Paper (Author, Year)} & \textbf{Year} & \textbf{Key Contribution} & \textbf{FEDMED-X Relevance} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+
+Koutsoubis et al. & 2025 & Privacy-preserving FL + UQ in medical imaging & Validates DP over HE; UQ implementation guide \\
+\midrule
+Riyadi et al. & 2026 & FL algorithm benchmarking under non-IID & FedProx selection; Dirichlet $\alpha{=}0.1$ standard \\
+\midrule
+Radhika et al. & 2026 & CEFL: TopK + quantization saves 40--60\% bandwidth & Our novel contribution fills their hardware gap \\
+\midrule
+Ferdous et al. & 2025 & MedNet: 3.27M params, CBAM, edge-ready & Primary CNN backbone for FEDMED-X \\
+\midrule
+Ghosh et al. & 2026 & SLR of 120+ FL medical imaging papers & Validates lightweight backbone; identifies gaps \\
+\midrule
+Guan \& Liu & 2024 & System-level FL taxonomy for medical imaging & FLOP partial sharing; system architecture guide \\
+\midrule
+Teo et al. & 2023 & SOTA-to-SOTP translational roadmap for FL & DPGD security; our real deployment = SOTP \\
+\midrule
+Sandhu et al. & 2023 & PRISMA review: FL applications in medical imaging & Multi-disease scope validation; DP over HE \\
+\midrule
+Baduwal et al. & 2026 & FL challenges: unified benchmark gap identified & Unified SOTP benchmark = our contribution \\
+\midrule
+Kumar \& Geetanjali & 2025 & FedProx confirmed best under non-IID (3rd paper) & Third independent FedProx validation \\
+\midrule
+Malhotra et al. & 2025 & Collaborative FL for healthcare predictive modeling & Client dropout handling; meta-learning direction \\
+\midrule
+Yang et al. & 2023 & MedMNIST v2: 18 standardized biomedical datasets & Primary dataset source; baseline benchmarks \\
+\midrule
+Pasupuleti & 2025 & Federated Biointelligence MLOps security blueprint & Edge-cloud partitioning; DP+SecAgg validation \\
+\midrule
+Feng et al. & 2025 & Security threats taxonomy: backdoor, Byzantine & Threat model; FedRecover recovery strategy \\
+\midrule
+Maheshwar \& Kandakatla & 2023 & DL-FL intrusion detection framework & CNN/RNN anomaly detection for FEDMED-X \\
+\midrule
+Nguyen et al. & 2025 & Quantum FL comprehensive survey & Future work direction: QFL extension of FEDMED-X \\
+
+\end{longtable}
+
+% ============================================
+% CHAPTER 3: METHODOLOGY
+% ============================================
+\newpage
+\section{Proposed Methodology}
+
+\subsection{System Overview}
+
+FEDMED-X implements a complete federated learning pipeline for medical image classification with four integrated technical layers: federated optimization, differential privacy, communication efficiency, and edge deployment. Figure~\ref{fig:architecture} illustrates the complete system architecture.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm and 1.2cm,
+    block/.style={rectangle, rounded corners, draw=bubtblue, fill=lightgray, 
+                  text width=3cm, align=center, minimum height=0.9cm, font=\small},
+    server/.style={rectangle, rounded corners, draw=successgreen, fill=green!10,
+                   text width=4cm, align=center, minimum height=1cm, font=\small\bfseries},
+    arrow/.style={->, >=stealth, thick, color=bubtblue},
+    label/.style={font=\tiny, color=darkgray}
+]
+
+% Client nodes
+\node[block] (c1) {Client 1\\PneumoniaMNIST\\(Jetson Nano)};
+\node[block, right=of c1] (c2) {Client 2\\DermaMNIST\\(Simulated)};
+\node[block, right=of c2] (c3) {Client 3\\BloodMNIST\\(Simulated)};
+\node[block, right=of c3] (c4) {Client 4\\Mixed\\(Simulated)};
+\node[block, right=of c4] (c5) {Client 5\\Mixed\\(Simulated)};
+
+% Local training boxes
+\node[block, below=of c1, fill=blue!10] (lt1) {Local\\MedNet\\Training};
+\node[block, below=of c2, fill=blue!10] (lt2) {Local\\MedNet\\Training};
+\node[block, below=of c3, fill=blue!10] (lt3) {Local\\MedNet\\Training};
+\node[block, below=of c4, fill=blue!10] (lt4) {Local\\MedNet\\Training};
+\node[block, below=of c5, fill=blue!10] (lt5) {Local\\MedNet\\Training};
+
+% DP boxes
+\node[block, below=of lt1, fill=orange!10] (dp1) {DP-SGD\\(Opacus)};
+\node[block, below=of lt2, fill=orange!10] (dp2) {DP-SGD\\(Opacus)};
+\node[block, below=of lt3, fill=orange!10] (dp3) {DP-SGD\\(Opacus)};
+\node[block, below=of lt4, fill=orange!10] (dp4) {DP-SGD\\(Opacus)};
+\node[block, below=of lt5, fill=orange!10] (dp5) {DP-SGD\\(Opacus)};
+
+% TopK boxes
+\node[block, below=of dp1, fill=red!10] (tk1) {TopK\\Sparsify\\+ INT8};
+\node[block, below=of dp2, fill=red!10] (tk2) {TopK\\Sparsify\\+ INT8};
+\node[block, below=of dp3, fill=red!10] (tk3) {TopK\\Sparsify\\+ INT8};
+\node[block, below=of dp4, fill=red!10] (tk4) {TopK\\Sparsify\\+ INT8};
+\node[block, below=of dp5, fill=red!10] (tk5) {TopK\\Sparsify\\+ INT8};
+
+% Server
+\node[server, below=3.5cm of c3] (server) 
+    {FedProx Aggregation Server\\(Flower Framework)\\Global Model Update};
+
+% Flutter App
+\node[block, right=3cm of server, fill=purple!10] (flutter) 
+    {Flutter\\Mobile App\\Clinical UI};
+
+% Arrows - clients to local training
+\draw[arrow] (c1) -- (lt1);
+\draw[arrow] (c2) -- (lt2);
+\draw[arrow] (c3) -- (lt3);
+\draw[arrow] (c4) -- (lt4);
+\draw[arrow] (c5) -- (lt5);
+
+% Local training to DP
+\draw[arrow] (lt1) -- (dp1);
+\draw[arrow] (lt2) -- (dp2);
+\draw[arrow] (lt3) -- (dp3);
+\draw[arrow] (lt4) -- (dp4);
+\draw[arrow] (lt5) -- (dp5);
+
+% DP to TopK
+\draw[arrow] (dp1) -- (tk1);
+\draw[arrow] (dp2) -- (tk2);
+\draw[arrow] (dp3) -- (tk3);
+\draw[arrow] (dp4) -- (tk4);
+\draw[arrow] (dp5) -- (tk5);
+
+% TopK to Server
+\draw[arrow] (tk1) -- (server);
+\draw[arrow] (tk2) -- (server);
+\draw[arrow] (tk3) -- (server);
+\draw[arrow] (tk4) -- (server);
+\draw[arrow] (tk5) -- (server);
+
+% Server to Flutter
+\draw[arrow] (server) -- (flutter);
+
+\end{tikzpicture}
+\caption{FEDMED-X Complete System Architecture}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Dataset and Data Partitioning}
+
+\subsubsection{MedMNIST v2 Datasets}
+
+FEDMED-X uses three datasets from the MedMNIST v2 benchmark collection \cite{yang2023}:
+
+\begin{itemize}
+    \item \textbf{PneumoniaMNIST}: 5,856 pediatric chest radiograph images (binary classification: Normal vs. Pneumonia). Class imbalance ratio: 27.03\% Normal, 72.97\% Pneumonia.
+    \item \textbf{DermaMNIST}: 10,015 dermatoscopic images of pigmented skin lesions across 7 categories. Severe class imbalance with the dominant NV class comprising 66.9\% of samples.
+    \item \textbf{BloodMNIST}: 17,092 microscopy images of individual healthy blood cells across 8 categories. More balanced distribution enabling multi-class evaluation.
+\end{itemize}
+
+All images are standardized at 28×28 pixels with RGB color channels, enabling efficient processing on the Jetson Nano's constrained 4GB shared memory environment.
+
+\subsubsection{Non-IID Data Partitioning}
+
+To simulate realistic statistical heterogeneity across hospital clients, datasets are partitioned using a Dirichlet distribution with concentration parameter $\alpha = 0.1$ \cite{riyadi2026}:
+
+\begin{equation}
+    p_k \sim \text{Dir}(\alpha), \quad \alpha = 0.1
+\end{equation}
+
+where $p_k$ represents the class proportion vector for client $k$. A low $\alpha$ value of 0.1 produces severe class imbalance across clients, reflecting the realistic scenario where different hospitals specialize in different patient populations and disease categories.
+
+\subsection{Model Architecture: MedNet}
+
+FEDMED-X adopts the MedNet architecture \cite{ferdous2025} as its client-side classification backbone. MedNet consists of five hierarchical stages, each built around the ResidualDSCBAMBlock:
+
+\begin{equation}
+    \text{ResidualDSCBAMBlock}(x) = \text{CBAM}(\text{DSConv}_2(\text{DSConv}_1(x))) + x
+\end{equation}
+
+where $\text{DSConv}$ denotes depthwise separable convolution and CBAM applies sequential channel-wise and spatial-wise attention:
+
+\begin{equation}
+    \text{CBAM}(F) = M_s(M_c(F) \otimes F) \otimes (M_c(F) \otimes F)
+\end{equation}
+
+The network uses Focal Loss to address class imbalance:
+
+\begin{equation}
+    \mathcal{L}_{\text{focal}} = -\alpha_t (1 - p_t)^\gamma \log(p_t)
+\end{equation}
+
+where $\gamma = 2$ and $\alpha_t$ is the class-balancing weight.
+
+\subsection{Federated Learning: FedProx Algorithm}
+
+Each client $k$ minimizes a proximal-regularized local objective:
+
+\begin{equation}
+    \min_{w} h_k(w; w^{(t)}) = F_k(w) + \frac{\mu}{2}\|w - w^{(t)}\|^2
+\end{equation}
+
+where $F_k(w)$ is the local loss function, $w^{(t)}$ is the current global model parameters, and $\mu$ is the proximal regularization coefficient. The proximal term $\frac{\mu}{2}\|w - w^{(t)}\|^2$ constrains local updates from drifting too far from the global consensus model, which is the critical mechanism that enables stable convergence under Non-IID data distributions \cite{riyadi2026, kumar2025, baduwal2026}.
+
+The global aggregation at the server follows weighted averaging:
+
+\begin{equation}
+    w^{(t+1)} = \sum_{k=1}^{K} \frac{n_k}{n} w_k^{(t+1)}
+\end{equation}
+
+where $n_k$ is the number of local samples for client $k$ and $n = \sum_k n_k$.
+
+\subsection{Differential Privacy: DP-SGD via Opacus}
+
+To provide formal mathematical privacy guarantees, FEDMED-X implements Differential Privacy through the DP-SGD mechanism \cite{koutsoubis2025, teo2023}. For each local training step:
+
+\textbf{Step 1 — Gradient Clipping:}
+\begin{equation}
+    \tilde{g}_i = g_i \cdot \min\left(1, \frac{C}{\|g_i\|_2}\right)
+\end{equation}
+
+\textbf{Step 2 — Gaussian Noise Addition:}
+\begin{equation}
+    \hat{g} = \frac{1}{L}\left(\sum_{i \in \mathcal{L}} \tilde{g}_i + \mathcal{N}(0, \sigma^2 C^2 \mathbf{I})\right)
+\end{equation}
+
+where $C$ is the gradient clipping threshold, $\sigma$ is the noise multiplier, and $L$ is the lot size. The resulting privacy guarantee is tracked using the Rényi Differential Privacy accountant, providing $(\varepsilon, \delta)$-DP guarantees where lower $\varepsilon$ indicates stronger privacy protection.
+
+\subsection{Communication Efficiency}
+
+\subsubsection{TopK Gradient Sparsification}
+
+Before uploading to the server, each client applies TopK sparsification \cite{radhika2026, baduwal2026}:
+
+\begin{equation}
+    g_i^{\text{sparse}} = \text{TopK}(\nabla F_i), \quad K = \lfloor \rho \cdot |\nabla F_i| \rfloor
+\end{equation}
+
+where $\rho \in (0, 1]$ is the compression ratio. Based on the ablation results of Radhika et al. \cite{radhika2026}, compression ratios of 25–50\% are applied to maintain diagnostic accuracy while achieving substantial bandwidth reduction.
+
+\subsubsection{INT8 Quantization}
+
+Model parameters are quantized from FP32 to INT8 precision for transmission:
+
+\begin{equation}
+    g_i^q = \text{round}\left(\frac{g_i^{\text{sparse}} - z}{\Delta}\right)
+\end{equation}
+
+where $\Delta$ is the quantization step size and $z$ is the zero point.
+
+\subsection{Edge Deployment on NVIDIA Jetson Nano}
+
+The complete FEDMED-X pipeline is deployed on the NVIDIA Jetson Nano (4GB), which serves simultaneously as Client 1 in the federated simulation and as the inference endpoint for the Flutter mobile application. Deployment involves:
+
+\begin{enumerate}
+    \item \textbf{Model Conversion:} Trained PyTorch MedNet model converted to ONNX format.
+    \item \textbf{TensorRT Optimization:} ONNX model optimized using NVIDIA TensorRT for maximum inference throughput on the Jetson Nano's Maxwell GPU architecture.
+    \item \textbf{INT8 Calibration:} Post-training INT8 calibration using a representative subset of MedMNIST images.
+    \item \textbf{FastAPI Server:} Lightweight REST API deployed on the Jetson Nano to receive inference requests from the Flutter mobile application.
+\end{enumerate}
+
+% ============================================
+% CHAPTER 4: EXPERIMENTAL DESIGN
+% ============================================
+\newpage
+\section{Experimental Design and Evaluation Plan}
+
+\subsection{Research Questions}
+
+\begin{enumerate}[leftmargin=*, label=\textbf{RQ\arabic*.}]
+    \item Can FedProx-based federated learning achieve clinically acceptable classification accuracy across PneumoniaMNIST, DermaMNIST, and BloodMNIST under Dirichlet non-IID distribution ($\alpha = 0.1$) with five simulated hospital clients?
+    
+    \item What are the measurable trade-offs between privacy budget ($\varepsilon$) and classification accuracy (Accuracy, F1-Score, ROC-AUC) when Differential Privacy via DP-SGD is applied to the FEDMED-X federated pipeline?
+    
+    \item What are the real-world inference latency, memory footprint, and throughput metrics when the complete FEDMED-X pipeline is deployed on physical NVIDIA Jetson Nano embedded hardware?
+    
+    \item How does TopK gradient sparsification combined with INT8 quantization affect communication cost per federated round while maintaining diagnostic accuracy?
+\end{enumerate}
+
+\subsection{Evaluation Metrics}
+
+\begin{table}[H]
+\centering
+\caption{FEDMED-X Evaluation Metrics}
+\label{tab:metrics}
+\begin{tabular}{>{\bfseries}p{3cm} p{5cm} p{5cm}}
+\toprule
+\textbf{Metric} & \textbf{Definition} & \textbf{Reason for Inclusion} \\
+\midrule
+Accuracy & Fraction of correct predictions & Standard classification metric \\
+\midrule
+F1-Score & Harmonic mean of precision and recall & Handles class imbalance \\
+\midrule
+ROC-AUC & Area under ROC curve & Probabilistic discrimination \\
+\midrule
+Log-Loss & Cross-entropy calibration metric & Measures prediction confidence quality \cite{riyadi2026} \\
+\midrule
+Inference Latency & Milliseconds per image on Jetson Nano & Real hardware performance \\
+\midrule
+Memory Footprint & RAM usage (MB) on Jetson Nano & Edge deployment feasibility \\
+\midrule
+Communication Cost & MB per federated round & Bandwidth efficiency \\
+\midrule
+Privacy Budget ($\varepsilon$) & Rényi DP budget consumed & Formal privacy guarantee \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ablation Study Design}
+
+\begin{table}[H]
+\centering
+\caption{FEDMED-X Ablation Study Variables}
+\label{tab:ablation}
+\begin{tabular}{p{4cm} p{4cm} p{5cm}}
+\toprule
+\textbf{Variable} & \textbf{Values Tested} & \textbf{Metric Observed} \\
+\midrule
+FL Algorithm & FedAvg, FedProx & Accuracy, F1, convergence speed \\
+Privacy Budget $\varepsilon$ & 0.5, 1.0, 3.0, 10.0, $\infty$ & Accuracy drop vs. privacy level \\
+Compression Ratio $\rho$ & 10\%, 25\%, 50\%, 75\%, 100\% & Accuracy vs. bandwidth saved \\
+Number of Clients & 3, 5, 10 & Convergence stability \\
+CBAM vs. No CBAM & With, Without & Accuracy improvement from attention \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================
+% CHAPTER 5: IMPLEMENTATION PLAN
+% ============================================
+\newpage
+\section{Implementation Plan}
+
+\subsection{Technology Stack}
+
+\begin{table}[H]
+\centering
+\caption{FEDMED-X Complete Technology Stack}
+\label{tab:techstack}
+\begin{tabular}{p{3cm} p{4cm} p{6cm}}
+\toprule
+\textbf{Component} & \textbf{Tool/Library} & \textbf{Purpose} \\
+\midrule
+Deep Learning & PyTorch 2.0 & Model training and gradient computation \\
+FL Framework & Flower (FLWR) & Client-server orchestration \\
+Privacy & Opacus & DP-SGD implementation \\
+Data & MedMNIST Python package & Dataset loading and preprocessing \\
+Augmentation & Albumentations & Medical image augmentation \\
+Edge Runtime & ONNX + TensorRT & Jetson Nano inference optimization \\
+API & FastAPI & REST endpoint on Jetson Nano \\
+Mobile & Flutter & Clinical mobile interface \\
+Backend & Firebase & User management and logging \\
+Evaluation & scikit-learn & Metrics computation \\
+Version Control & GitHub & Code management \\
+Paper Writing & Overleaf (LaTeX) & Research paper preparation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Project Timeline}
+
+\begin{table}[H]
+\centering
+\caption{FEDMED-X 16-Week Implementation Roadmap}
+\label{tab:timeline}
+\begin{tabular}{p{1.5cm} p{5cm} p{6cm}}
+\toprule
+\textbf{Weeks} & \textbf{Task} & \textbf{Deliverable} \\
+\midrule
+1--2 & PyTorch fundamentals, FL theory review, environment setup, GitHub repository & Working Python environment; first MNIST classifier \\
+\midrule
+3--4 & MedMNIST v2 download; data preprocessing pipeline; Dirichlet non-IID partitioning; baseline CNN training & Preprocessed datasets; baseline accuracy table \\
+\midrule
+5--6 & Flower framework setup; FedAvg simulation (5 clients); FedProx implementation; first FL convergence curves & Working FL simulation; FedAvg vs FedProx comparison \\
+\midrule
+7--8 & Opacus DP-SGD integration; privacy budget tracking; privacy-utility trade-off experiments & DP-enabled FL; trade-off plots \\
+\midrule
+9--10 & TopK sparsification implementation; INT8 quantization; communication cost measurement & Communication efficiency results \\
+\midrule
+11 & ONNX model conversion; TensorRT optimization; Jetson Nano deployment; latency benchmarking & Working edge deployment with benchmarks \\
+\midrule
+12 & FastAPI server on Jetson Nano; Flutter app development; end-to-end system integration test & Complete end-to-end demo \\
+\midrule
+13 & Full evaluation run; ablation studies; statistical significance testing & Complete results tables \\
+\midrule
+14--15 & Research paper writing (IEEE format); supervisor review; GitHub documentation & Complete paper draft \\
+\midrule
+16 & Paper submission to IEEE Access or MDPI Sensors; ArXiv preprint; viva preparation; final report & Submitted paper; viva-ready presentation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================
+% CHAPTER 6: NOVEL CONTRIBUTION
+% ============================================
+\newpage
+\section{Novel Research Contribution}
+
+\subsection{Contribution Statement}
+
+FEDMED-X makes the following novel scientific contributions to the federated learning for medical imaging literature:
+
+\begin{enumerate}[leftmargin=*, label=\textbf{C\arabic*.}]
+    \item \textbf{First real hardware deployment benchmark:} To the best of our knowledge, FEDMED-X is the first work to physically deploy and benchmark a complete federated learning pipeline for medical image classification — including FedProx aggregation, Differential Privacy, and TopK gradient sparsification — on NVIDIA Jetson Nano embedded hardware. This directly fills the gap acknowledged by Radhika et al. \cite{radhika2026}.
+    
+    \item \textbf{Unified multi-dimensional evaluation:} FEDMED-X provides the first unified evaluation simultaneously measuring classification performance (Accuracy, F1, AUC, Log-Loss), privacy guarantees ($\varepsilon$-DP), communication efficiency (bandwidth reduction percentage), and real hardware system performance (latency, memory) — directly addressing the ``unified SOTP benchmark'' gap identified by Baduwal et al. \cite{baduwal2026}.
+    
+    \item \textbf{Evidence-based design synthesis:} FEDMED-X combines FedProx (validated across three independent papers \cite{riyadi2026, kumar2025, baduwal2026}), MedNet (validated on MedMNIST \cite{ferdous2025}), DP-SGD (validated for edge suitability \cite{koutsoubis2025}), and CEFL compression techniques \cite{radhika2026} into a single coherent system — a combination not previously demonstrated in any single published work.
+\end{enumerate}
+
+\subsection{Publication Target}
+
+The primary publication target is \textbf{IEEE Access} (Q1, Impact Factor 3.4, acceptance rate approximately 35-40\%, fast review of 4-6 weeks). Secondary targets include MDPI Sensors (Q1, open access) and IEEE EMBC 2026. An ArXiv preprint will be posted simultaneously with journal submission to establish priority and maximize visibility.
+
+% ============================================
+% CHAPTER 7: ETHICAL CONSIDERATIONS
+% ============================================
+\section{Ethical Considerations}
+
+FEDMED-X uses only publicly available, de-identified benchmark datasets (MedMNIST v2) that have been released for academic research purposes by their respective curating institutions. No personally identifiable patient information is collected, stored, or processed at any stage of this project. The system is explicitly designed as a research prototype and academic demonstration; it is not intended for clinical deployment or diagnostic use without appropriate regulatory approval. All outputs include prominent disclaimers that the system does not constitute medical advice. The application of Differential Privacy provides formal mathematical protection for individual data contributions, aligning with the privacy-by-design principles mandated by the EU AI Act for high-risk AI systems in healthcare contexts.
+
+% ============================================
+% CHAPTER 8: EXPECTED OUTCOMES
+% ============================================
+\section{Expected Outcomes and Impact}
+
+\subsection{Technical Outcomes}
+
+\begin{itemize}
+    \item A complete, open-source FEDMED-X system with documented code, reproducible experiments, and comprehensive README on GitHub.
+    \item Physical Jetson Nano deployment achieving inference latency below 150ms per image with memory footprint under 3.5GB.
+    \item FedProx convergence achieving greater than 85\% accuracy on PneumoniaMNIST and BloodMNIST under Dirichlet $\alpha = 0.1$ non-IID conditions.
+    \item Measurable 30-60\% bandwidth reduction through TopK sparsification and INT8 quantization.
+    \item Formal $(\varepsilon, \delta)$-DP guarantees for all transmitted model updates.
+\end{itemize}
+
+\subsection{Academic Outcomes}
+
+\begin{itemize}
+    \item One research paper submitted to IEEE Access or MDPI Sensors.
+    \item ArXiv preprint establishing research priority.
+    \item Complete capstone project report submitted to BUBT Department of CSE.
+    \item Viva defense demonstrating live system operation on physical Jetson Nano hardware.
+\end{itemize}
+
+% ============================================
+% REFERENCES
+% ============================================
+\newpage
+\begin{thebibliography}{99}
+
+\bibitem{fedavg2017}
+H. B. McMahan, E. Moore, D. Ramage, S. Hampson, and B. A. y Arcas,
+``Communication-efficient learning of deep networks from decentralized data,''
+in \textit{Proc. 20th Int. Conf. Artif. Intell. Statist. (AISTATS)}, 2017, pp. 1273--1282.
+
+\bibitem{koutsoubis2025}
+N. Koutsoubis, A. Waqas, Y. Yilmaz, R. P. Ramachandran, M. B. Schabath, and G. Rasool,
+``Privacy-preserving federated learning and uncertainty quantification in medical imaging,''
+\textit{Radiology: Artif. Intell.}, 2025.
+doi: 10.1148/ryai.240637
+
+\bibitem{riyadi2026}
+M. A. Q. Riyadi, A. M. Dewi, Z. A. N. Mukhlishin, and Z. R. A. Arep,
+``Comparative evaluation of federated learning algorithms in Dirichlet non-IID medical imaging,''
+\textit{Jurnal Sains, Nalar, dan Aplikasi Teknologi Informasi}, vol. 5, no. 1, 2026.
+doi: 10.20885/snati.v5.i1.44597
+
+\bibitem{radhika2026}
+K. R. Radhika, H. N. Shenoy, T. R. Vinay, H. Pooja, D. Sharma, R. Priyanka, and S. Gupta,
+``Communication-efficient federated learning (CEFL) for CT image classification in bandwidth-constrained wireless healthcare networks,''
+\textit{Int. J. Drug Delivery Technol.}, vol. 16, no. 13s, 2026.
+doi: 10.25258/ijddt.16.13s.17
+
+\bibitem{ferdous2025}
+M. Ferdous, S. Mahmud, and M. E. Z. Shimul,
+``MedNet: A lightweight attention-augmented CNN for medical image classification,''
+\textit{Sci. Rep.}, 2025.
+doi: 10.1038/s41598-025-25857-w
+
+\bibitem{ghosh2026}
+D. Ghosh, M. Mehjabin, M. E. Rayed, M. F. Mridha, and M. M. Kabir,
+``Advancements and challenges of federated learning in medical imaging: A systematic literature review,''
+\textit{Artif. Intell. Rev.}, 2026.
+doi: 10.1007/s10462-025-11489-z
+
+\bibitem{guan2024}
+H. Guan and M. Liu,
+``Federated learning for medical image analysis: A survey,''
+\textit{Pattern Recognit.}, vol. 151, 2024.
+doi: 10.1016/j.patcog.2024.110424
+
+\bibitem{teo2023}
+M. H. U. Rehman, W. H. L. Pinaya, P. Nachev, J. T. Teo, S. Ourselin, and M. J. Cardoso,
+``Federated learning for medical imaging radiology: A review,''
+\textit{Brit. J. Radiol.}, 2023.
+doi: 10.1259/bjr.20220890
+
+\bibitem{sandhu2023}
+S. S. Sandhu, H. T. Gorji, P. Tavakolian, K. Tavakolian, and A. Akhbardeh,
+``Medical imaging applications of federated learning,''
+\textit{Diagnostics}, vol. 13, no. 19, 2023.
+doi: 10.3390/diagnostics13193140
+
+\bibitem{baduwal2026}
+M. Baduwal, P. Paudel, and V. Chaudhary,
+``Federated learning: A survey of core challenges, current methods, and opportunities,''
+\textit{Computers}, vol. 15, no. 3, 2026.
+doi: 10.3390/computers15030155
+
+\bibitem{kumar2025}
+K. P. Kumar and N. Geetanjali,
+``Federated learning models for privacy-preserving healthcare analytics,''
+\textit{Int. J. Eng. Appl. Sci. Manage.}, Nov. 2025.
+Paper ID: 2025/IJEASM/11/2025/3264
+
+\bibitem{malhotra2025}
+M. Malhotra, R. Kumar, V. Mehta, and N. Kumar,
+``Collaborative care: Federated learning as a catalyst for healthcare advancements,''
+2025/2026.
+
+\bibitem{yang2023}
+J. Yang et al.,
+``MedMNIST v2: A large-scale lightweight benchmark for 2D and 3D biomedical image classification,''
+\textit{Sci. Data}, 2023.
+doi: 10.1038/s41597-022-01721-8
+
+\bibitem{pasupuleti2025}
+M. K. Pasupuleti,
+``Federated biointelligence: Privacy-preserving multi-omics and medical imaging AI,''
+\textit{Int. J. Academic Ind. Res. Innov.}, Dec. 2025.
+ISSN: 3049-2343
+
+\bibitem{feng2025}
+Y. Feng, Y. Guo, Y. Hou, Y. Wu, M. Lao, T. Yu, and G. Liu,
+``A survey of security threats in federated learning,''
+\textit{Complex Intell. Syst.}, 2025.
+doi: 10.1007/s40747-024-01664-0
+
+\bibitem{maheshwar2023}
+R. Maheshwar and M. Kandakatla,
+``A deep learning framework and algorithms for automatic cyber attacks detection,''
+\textit{Int. J. Progressive Res. Eng. Manage. Sci.}, Oct. 2023.
+doi: 10.58257/IJPREMS32114
+
+\bibitem{nguyen2025}
+D. C. Nguyen, M. R. Uddin, S. Shaon, R. Rahman, O. Dobre, and D. Niyato,
+``Quantum federated learning: A comprehensive survey,''
+\textit{IEEE} (Preprint), 2025.
+
+\end{thebibliography}
+
+\end{document}
